@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz Teil 1 Werkstoffe</title>
+<style>
+/* VOICE: ruhig, schulisch, klar
+   IDEA: Prüfkarte aus dem Werkstoffmusterkoffer
+   PICTURE: die Fragekarte selbst
+   COLOUR and TYPE: Weiß, Tinte #10223a, Himmelblau #4fb3e8, Orange #ff7a1a; Outfit + Inter
+   LAYOUT: eine Spalte, Fortschritt oben, Karte, Rückmeldung darunter */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8eef6);--sky:#4fb3e8;--acc:#ff7a1a;--card:light-dark(#f4f9fd,#13243a);--line:light-dark(#d5e3ef,#2a3d57);--ok:light-dark(#1d7a46,#5fd393);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Calibri,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding:clamp(20px,4vw,48px) max(5vw,16px)}
+.top{background:var(--sky);color:#10223a;padding:20px max(5vw,16px)}
+.top .in{max-width:720px;margin:0 auto}
+h1{font:600 clamp(26px,5vw,38px)/1.1 Outfit,Inter,sans-serif;margin:0 0 4px;text-wrap:balance}
+.sub{margin:0;font-size:15px}
+.bar{height:8px;background:rgba(16,34,58,.18);border-radius:4px;margin-top:14px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#10223a;transition:width .3s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,28px)}
+.num{font-size:14px;margin:0 0 6px;opacity:.8}
+.q{font:600 20px/1.35 Inter,sans-serif;margin:0 0 18px}
+.opts{display:grid;gap:10px}
+button{font:inherit;color:inherit;cursor:pointer}
+.opt{text-align:left;min-height:48px;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg)}
+.opt:hover:not(:disabled){border-color:var(--sky)}
+.opt:focus-visible,.go:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opt.ok{border-color:var(--ok);background:light-dark(#e6f5ec,#123524)}
+.opt.bad{border-color:var(--bad);background:light-dark(#fdecea,#3a1717)}
+.opt:disabled{cursor:default}
+.fb{margin-top:16px;padding:12px 14px;border-left:4px solid var(--sky);background:var(--bg);border-radius:6px;display:none}
+.fb b{display:block;margin-bottom:2px}
+.go{margin-top:18px;min-height:48px;padding:10px 22px;border:0;border-radius:10px;background:#10223a;color:#fff;font-weight:600;display:none}
+:root[data-theme=dark] .go{background:var(--sky);color:#10223a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .go{background:var(--sky);color:#10223a}}
+.res{text-align:center}
+.big{font:600 clamp(44px,10vw,72px)/1 Outfit,sans-serif;color:var(--acc);margin:10px 0}
+.stamp{font-size:14px;opacity:.8}
+.hint{margin-top:14px;padding:10px 12px;border:1px dashed var(--line);border-radius:8px;font-size:15px}
+footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:28px;font-size:13px;color:#999;font-style:italic}
+footer img{height:26px;width:auto;flex:none}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style></head><body>
+<header class="top"><div class="in"><h1>Quiz Teil 1: Werkstoffe</h1><p class="sub">Teil 1: Grundbegriffe und Einteilung · Wiederholung</p><div class="bar"><i id="bar"></i></div></div></header>
+<main class="wrap"><div id="app" class="card"></div>
+<footer><span>Walter Redl, BEd / Quelle: eigen erstellt mit Hilfe von Claude Opus 5.5, 02.12.2026</span><img alt="BS Linz 7" src="data:image/jpeg;base64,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"></footer></main>
+<script>
+{
+const QS = [["Was ist ein Rohstoff?", ["Ein unverarbeiteter Stoff aus der Natur, z. B. Eisenerz", "Ein Stoff, aus dem ein Produkt hauptsächlich besteht, z. B. Stahlblech", "Ein Stoff, der bei der Herstellung verbraucht wird, z. B. Strom", "Ein Nebenbestandteil eines Produkts, z. B. Leim"], "Rohstoffe kommen direkt aus der Natur und sind noch nicht verarbeitet: Eisenerz, Erdöl, Baumstämme, Quarzsand."], ["Welcher der folgenden Stoffe ist ein Werkstoff?", ["Stahlblech", "Eisenerz", "Erdöl", "Strom"], "Stahlblech wurde aus Rohstoffen hergestellt und wird zu Produkten verarbeitet. Eisenerz und Erdöl sind Rohstoffe, Strom ist ein Betriebsstoff."], ["Leim bei der Herstellung eines Möbelstücks ist ein …", ["Hilfsstoff", "Rohstoff", "Betriebsstoff", "Verbundwerkstoff"], "Leim geht in das Produkt ein, ist aber nur ein Nebenbestandteil. Daher ist er ein Hilfsstoff."], ["Strom für die Maschinen in der Produktion ist ein …", ["Betriebsstoff", "Hilfsstoff", "Werkstoff", "Rohstoff"], "Strom wird bei der Herstellung verbraucht, ist aber im fertigen Produkt nicht enthalten. Daher ist er ein Betriebsstoff."], ["Welcher Werkstoff ist ein natürlicher Werkstoff?", ["Leder", "PVC", "Glas", "Aluminium"], "Leder ist gegerbte Tierhaut. Es wird nur aufbereitet, nicht chemisch umgewandelt. PVC, Glas und Aluminium sind künstlich hergestellt."], ["Wie entsteht Kunststoff?", ["Durch chemische Umwandlung, meist aus Erdöl", "Durch Trocknen und Sägen von Holz", "Durch Schmelzen von Quarzsand, Kalk und Soda", "Durch Gerben von Tierhäuten"], "Kunststoffe werden überwiegend aus Erdöl durch chemische Umwandlung hergestellt. Aus Quarzsand, Kalk und Soda entsteht Glas."], ["In welche drei Hauptgruppen teilt man die Werkstoffe ein?", ["Metalle, Nichtmetalle, Verbundwerkstoffe", "Metalle, Kunststoffe, Holz", "Rohstoffe, Hilfsstoffe, Betriebsstoffe", "Leichtmetalle, Schwermetalle, Edelmetalle"], "Die drei Hauptgruppen sind Metalle, Nichtmetalle und Verbundwerkstoffe."], ["Zu welcher Hauptgruppe gehört eine beschichtete Spanplatte, z. B. eine Küchenarbeitsplatte?", ["Verbundwerkstoffe", "Metalle", "Nichtmetalle", "Rohstoffe"], "Eine beschichtete Spanplatte verbindet zwei Werkstoffe (Spanplatte und Kunststoffoberfläche). Sie ist daher ein Verbundwerkstoff."]];
+const app = document.getElementById('app'), bar = document.getElementById('bar');
+let order = [], i = 0, score = 0, name = '';
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { a = a.slice(); for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
+function start() { order = QS.map(q => ({ q: q[0], opts: shuffle(q[1].map((t, n) => ({ t, right: n === 0 }))), ex: q[2] })); i = 0; score = 0; show(); }
+function show() {
+  bar.style.width = (i / order.length * 100) + '%';
+  const q = order[i];
+  app.innerHTML = '<p class="num">Frage ' + (i + 1) + ' von ' + order.length + '</p><p class="q">' + esc(q.q) + '</p><div class="opts">' +
+    q.opts.map((o, n) => '<button class="opt" data-n="' + n + '">' + esc(o.t) + '</button>').join('') +
+    '</div><div class="fb" id="fb"></div><button class="go" id="go">' + (i + 1 < order.length ? 'Nächste Frage' : 'Zum Ergebnis') + '</button>';
+  app.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => pick(+b.dataset.n)));
+  document.getElementById('go').addEventListener('click', () => { i++; i < order.length ? show() : result(); });
+}
+function pick(n) {
+  const q = order[i], btns = app.querySelectorAll('.opt'), ok = q.opts[n].right;
+  if (ok) score++;
+  btns.forEach((b, k) => { b.disabled = true; if (q.opts[k].right) b.classList.add('ok'); else if (k === n) b.classList.add('bad'); });
+  const fb = document.getElementById('fb');
+  fb.innerHTML = '<b>' + (ok ? 'Richtig!' : 'Leider falsch.') + '</b>' + esc(q.ex);
+  fb.style.display = 'block'; fb.style.borderLeftColor = ok ? 'var(--ok)' : 'var(--bad)';
+  const go = document.getElementById('go'); go.style.display = 'inline-block'; go.focus();
+}
+function result() {
+  bar.style.width = '100%';
+  const d = new Date(), pct = Math.round(score / order.length * 100);
+  const two = x => String(x).padStart(2, '0');
+  const ts = two(d.getDate()) + '.' + two(d.getMonth() + 1) + '.' + d.getFullYear() + ', ' + two(d.getHours()) + ':' + two(d.getMinutes()) + ' Uhr';
+  const msg = pct >= 90 ? 'Ausgezeichnet!' : pct >= 70 ? 'Gut gemacht!' : pct >= 50 ? 'Solide – wiederholen Sie die falsch beantworteten Themen.' : 'Lesen Sie den Infotext noch einmal und versuchen Sie es erneut.';
+  app.innerHTML = '<div class="res"><p class="num">Quiz Teil 1 abgeschlossen · Teil 1: Grundbegriffe und Einteilung</p><p style="font:600 22px/1.3 Inter,sans-serif;margin:6px 0 0">' + esc(name) + '</p><p class="big">' + score + ' / ' + order.length + '</p><p><b>' + pct + ' %</b> – ' + msg + '</p><p class="stamp">' + ts + '</p>' +
+    '<p class="hint">Machen Sie einen Screenshot dieser Ergebnisseite.</p><button class="go" id="again" style="display:inline-block">Quiz wiederholen</button></div>';
+  document.getElementById('again').addEventListener('click', start);
+}
+function intro() {
+  bar.style.width = '0%';
+  app.innerHTML = '<form id="nf"><p class="q" style="margin-bottom:8px">Bevor Sie starten</p><p style="margin:0 0 14px">Geben Sie Ihren Vor- und Nachnamen ein. Er erscheint auf der Ergebnisseite.</p>' +
+    '<label for="nm" style="display:block;font-weight:600;margin-bottom:6px">Vor- und Nachname</label>' +
+    '<input id="nm" autocomplete="name" required style="width:100%;min-height:48px;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)">' +
+    '<p id="err" style="color:var(--bad);margin:8px 0 0;display:none">Bitte geben Sie Ihren Vor- und Nachnamen ein.</p>' +
+    '<button class="go" type="submit" style="display:inline-block">Quiz starten</button></form>';
+  const nm = document.getElementById('nm'); if (name) nm.value = name;
+  document.getElementById('nf').addEventListener('submit', e => { e.preventDefault(); const v = nm.value.trim(); if (v.split(/\s+/).length < 2) { document.getElementById('err').style.display = 'block'; nm.focus(); return; } name = v; start(); });
+}
+intro();
+}
+</script></body></html>
